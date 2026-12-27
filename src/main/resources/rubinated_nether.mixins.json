@@ -1,8 +1,9 @@
 {
   "required": true,
   "package": "corundum.rubinated_nether.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
+  "refmap": "rubinated_nether.refmap.json",
   "mixins": [
     "LoomMenuMixin",
     "SmithingMenuMixin",

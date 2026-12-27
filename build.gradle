@@ -3,7 +3,7 @@ plugins {
 	id 'maven-publish'
 	id 'io.github.0ffz.github-packages' version '[1,2)'
 	id 'org.jetbrains.gradle.plugin.idea-ext' version '1.3'
-	id 'net.neoforged.moddev' version '1.0.23'
+	id 'net.neoforged.moddev.legacyforge' version '2.0.152'
 	id "me.modmuss50.mod-publish-plugin" version "2.1.1"
 }
 
@@ -27,6 +27,10 @@ repositories {
 		url = "https://maven.theillusivec4.top/"
 	}
 	maven {
+		name = "JEI"
+		url = "https://maven.blamejared.com/"
+	}
+	maven {
 		name = "Fuzs Mod Resources"
 		url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
 	}
@@ -40,10 +44,10 @@ base {
 	archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-neoForge {
-	version = project.neo_version
+legacyForge {
+	version = "${minecraft_version}-${forge_version}"
 
 	parchment {
 		mappingsVersion = project.parchment_mappings_version
@@ -53,18 +57,18 @@ neoForge {
 	runs {
 		client {
 			client()
-			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+			systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
 		}
 
 		server {
 			server()
 			programArgument '--nogui'
-			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+			systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
 		}
 
 		gameTestServer {
 			type = "gameTestServer"
-			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+			systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
 		}
 
 		data {
@@ -91,43 +95,50 @@ configurations {
 	runtimeClasspath.extendsFrom localRuntime
 }
 
+mixin {
+	add sourceSets.main, "${mod_id}.refmap.json"
+	config "${mod_id}.mixins.json"
+}
+
+sourceSets.main.java {
+	exclude 'corundum/rubinated_nether/data/**'
+}
+
 dependencies {
-	implementation "net.neoforged:neoforge:${neo_version}"
+	annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 
-	compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-	runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
+	implementation "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
+	jarJar "io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"
 
-	// Iris Shaders (only needed for shader test, api is identical to oculus)
-	compileOnly("maven.modrinth:iris:1.8.1+1.21.1-neoforge")
+	modCompileOnly "top.theillusivec4.curios:curios-forge:${curios_version}:api"
+	modRuntimeOnly "top.theillusivec4.curios:curios-forge:${curios_version}"
 
-	// Vista (and its Moonlight dependency) compile-only, taken from the dev run mods folder
-	compileOnly fileTree(dir: 'run/mods', include: ['vista-*.jar', 'moonlight-*.jar', 'xaerominimap-*.jar', 'xaeroworldmap-*.jar', 'ColdSweat-*.jar', 'coldsweat-*.jar', 'cold-sweat-*.jar'])
+	modCompileOnly "mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"
+	modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+	modRuntimeOnly "mezz.jei:jei-${minecraft_version}-forge:${jei_version}"
 
-	// compile against the JEI API but do not include it at runtime
-	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-	// at runtime, use the full JEI jar
-	runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+	modImplementation "maven.modrinth:jade:${jade_version}"
 
-    implementation "maven.modrinth:jade:${project.jade_version}"
+	modImplementation "maven.modrinth:midnightlib:${midnightlib_version}"
+	jarJar "maven.modrinth:midnightlib:${midnightlib_version}"
 
+	modCompileOnly "maven.modrinth:oculus:1.20.1-1.8.0"
+	modCompileOnly "maven.modrinth:cold-sweat:2.4.5"
+	modCompileOnly "maven.modrinth:xaeros-minimap:forge-1.20.1-26.6.0"
+	modCompileOnly "maven.modrinth:xaeros-world-map:forge-1.20.1-1.47.0"
+}
 
-    //implementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
-    implementation "curse.maven:midnightlib-488090:6222973"
-    jarJar ("maven.modrinth:midnightlib:${project.midnightlib_version}")
-
-	api "fuzs.puzzleslib:puzzleslib-neoforge:21.1.36"
-	jarJar "fuzs.puzzleslib:puzzleslib-neoforge:21.1.36"
-
-	api "fuzs.limitlesscontainers:limitlesscontainers-neoforge:21.1.0"
-	jarJar "fuzs.limitlesscontainers:limitlesscontainers-neoforge:21.1.0"
+jar {
+	manifest.attributes(["MixinConfigs": "${mod_id}.mixins.json"])
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
 	var replaceProperties = [
 		minecraft_version : minecraft_version,
 		minecraft_version_range : minecraft_version_range,
-		neo_version : neo_version,
-		neo_version_range : neo_version_range,
+		forge_version : forge_version,
+		forge_version_range : forge_version_range,
 		loader_version_range : loader_version_range,
 		midnightlib_version : midnightlib_version,
 		mod_id : mod_id,
@@ -143,7 +154,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 	into "build/generated/sources/modMetadata"
 }
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
@@ -183,7 +194,7 @@ publishMods {
     curseforge {
         projectId = "1096362"
         accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-        minecraftVersions.add("1.21.1")
+        minecraftVersions.add("1.20.1")
         client = true
         server = true
     }
@@ -191,6 +202,6 @@ publishMods {
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_API_KEY")
         projectId = "tn8wGyDx"
-        minecraftVersions.add("1.21.1")
+        minecraftVersions.add("1.20.1")
     }
 }

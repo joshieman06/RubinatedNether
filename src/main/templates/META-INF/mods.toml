@@ -11,54 +11,46 @@ logoFile="icon.png"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-# Complex things
-enumExtensions = "META-INF/enumextensions.json"
-
-[[mixins]]
-	config="${mod_id}.mixins.json"
-
-[[accessTransformers]]
-	file="META-INF/accesstransformer.cfg"
 
 # Dependencies
 [[dependencies.rubinated_nether]]
-	modId="neoforge"
-	type="required"
-	versionRange="${neo_version_range}"
+	modId="forge"
+	mandatory=true
+	versionRange="${forge_version_range}"
 	ordering="AFTER"
 	side="BOTH"
 
 [[dependencies.rubinated_nether]]
 	modId="minecraft"
-	type="required"
+	mandatory=true
 	versionRange="${minecraft_version_range}"
 	ordering="NONE"
 	side="BOTH"
 
 [[dependencies.rubinated_nether]]
 	modId="curios"
-	type="optional"
-	versionRange="[9.0.0,)"
+	mandatory=false
+	versionRange="[5.4.0,)"
 	ordering="NONE"
 	side="BOTH"
 
 [[dependencies.rubinated_nether]]
 	modId="dye_depot"
-	type="optional"
+	mandatory=false
 	versionRange="[0,)"
 	ordering="NONE"
 	side="BOTH"
 
 [[dependencies.rubinated_nether]]
 	modId="vista"
-	type="optional"
-	versionRange="[1.21.1-6.0.0,)"
+	mandatory=false
+	versionRange="[0,)"
 	ordering="AFTER"
 	side="BOTH"
 
 [[dependencies.rubinated_nether]]
 	modId="cold_sweat"
-	type="optional"
+	mandatory=false
 	versionRange="[0,)"
 	ordering="AFTER"
 	side="BOTH"
